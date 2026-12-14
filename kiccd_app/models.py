@@ -4,6 +4,7 @@ from django.db import models
 from django.contrib.auth.models import User 
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from datetime import datetime
 from decimal import Decimal
 
 
@@ -1025,8 +1026,9 @@ class IcEvent(models.Model):
             self.longitude = self.site.longitude
         if not self.effort_min:
             if self.start_time and self.end_time:
-                # Calculate the effort in minutes (to 2 decimal places) by subtracting start_time from end_time
-                self.effort_min = round(Decimal((self.end_time - self.start_time).total_seconds() / 60), 2)
+                start = datetime.combine(self.event_date, self.start_time)
+                end = datetime.combine(self.event_date, self.end_time)
+                self.effort_min = round(Decimal(str((end - start).total_seconds())) / 60, 2)
             else:
                 self.effort_min = 0
 

@@ -1,9 +1,62 @@
-from django.test import TestCase
+from unittest.mock import patch
+from datetime import date, time
+from decimal import Decimal
+
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
+from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.contrib.auth import get_user_model
-from django.urls import reverse
+from django.urls import resolve, reverse
 
 from .forms import SampleSiteForm
-from .models import Basin, County, Fisher, Pool, Project, SampleSite, SiteType, State, Trib
+from .models import Basin, County, Fisher, IcEvent, Pool, Project, SampleSite, SiteType, State, Trib
+
+
+class IcEventEffortCalculationTests(SimpleTestCase):
+	def test_effort_calculation_and_existing_values(self):
+		cases = (
+			(time(9, 15), time(10, 0), None, Decimal('45.00')),
+			(time(9, 15), time(9, 16, 30), None, Decimal('1.50')),
+			(time(0, 0), time(0, 1), None, Decimal('1.00')),
+			(time(9, 15), None, None, 0),
+			(time(9, 15), time(10, 0), Decimal('12.00'), Decimal('12.00')),
+		)
+		for start, end, effort, expected in cases:
+			with self.subTest(start=start, end=end, effort=effort):
+				event = IcEvent(
+					event_date=date(2026, 1, 1),
+					site=SampleSite(latitude=0, longitude=0),
+					start_time=start,
+					end_time=end,
+					effort_min=effort,
+				)
+				with patch('kiccd_app.models.Dates.objects.get') as get_date, \
+						patch('django.db.models.Model.save'):
+					get_date.return_value = None
+					event.save()
+				self.assertEqual(event.effort_min, expected)
+
+
+class CatchListPermissionTests(SimpleTestCase):
+	def test_view_permission_controls_access(self):
+		cases = (
+			('ichp_harvest_list', 'kiccd_app.view_ichpcatch'),
+			('subsample_data', 'kiccd_app.view_subsample'),
+		)
+		for route, permission in cases:
+			for granted in (True, False):
+				with self.subTest(route=route, granted=granted):
+					url = reverse(f'kiccd_app:{route}')
+					request = RequestFactory().get(url)
+					request.user = get_user_model()(username='test-user')
+					request.user.has_perms = lambda perms: granted and set(perms) == {permission}
+					with patch('django.views.generic.list.ListView.get', return_value=HttpResponse()):
+						if granted:
+							self.assertEqual(resolve(url).func(request).status_code, 200)
+						else:
+							with self.assertRaises(PermissionDenied):
+								resolve(url).func(request)
+
 
 class LoginViewTests(TestCase):
 	def test_invalid_credentials_reopen_the_login_modal(self):

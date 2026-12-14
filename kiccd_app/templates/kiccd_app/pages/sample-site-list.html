@@ -383,6 +383,14 @@ $(document).ready(function () {
         bottomEnd: {
             buttons: [
                 {
+                    text: '<i class="ti ti-copy-plus"></i> NEW',
+                    className: 'btn btn-sm',
+                    titleAttr: 'Add a New Site',
+                    action: function () {
+                        window.location.href = "{% url 'kiccd_app:sample_site_create' %}";
+                    }
+                },
+                {
                     extend: 'copy',
                     text: '<i class="ti ti-clipboard"></i> Copy',
                     className: 'btn btn-sm',
@@ -418,14 +426,6 @@ $(document).ready(function () {
                         showFilteredSitesOnMap(dataTable);
                     }
                 },
-                {
-                    text: '<i class="ti ti-copy-plus"></i> New',
-                    className: 'btn btn-sm',
-                    titleAttr: 'Add a New Site',
-                    action: function () {
-                        window.location.href = "{% url 'kiccd_app:sample_site_create' %}";
-                    }
-                },
             ]
         }
         },      
@@ -441,7 +441,7 @@ $(document).ready(function () {
             "zeroRecords": "No matching sites...",
             "emptyTable": "No sites available",
             "loadingRecords": "Loading sites...",
-            "infoFiltered": "(filtered from _MAX_)",
+            "infoFiltered": "(from a total of _MAX_)",
             "infoEmpty": "0 Sites",
             "processing": "Processing site records..."
         },

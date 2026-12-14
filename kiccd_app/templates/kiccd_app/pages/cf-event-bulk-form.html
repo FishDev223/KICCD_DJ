@@ -12,6 +12,7 @@
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.css" rel="stylesheet">
 <style>
     #site-coord-picker-map { width: 100%; height: 300px; cursor: crosshair; }
+    #cf-coord-picker-map { width: 100%; height: 400px; cursor: crosshair; }
 </style>
 {% endblock extra_css %}
 
@@ -233,37 +234,41 @@
                             </div>
                             <div class="row g-md-2 g-1 ps-md-1 pe-md-1 mb-md-0 mb-0 align-items-stretch">
                                 <div class="col-md-6 mb-0 bg-dark bg-opacity-10">							
-                                    <div class="row g-1 ms-0 me-0">
-                                        <div class="col-md-5 col-6 mb-0 pt-md-2 pt-2 pb-md-2">
-                                            <div class="form-floating">
+                                    <div class="row g-1 ms-0 me-0 pt-2 pb-2">
+                                        <div class="d-flex gap-1 align-items-center">
+                                            <div class="btn-group" role="group">
+                                                <button type="button"
+                                                        class="btn btn-outline-secondary px-1 py-0 px-md-1 py-md-1 px-lg-2 py-lg-2 cf-my-location-btn"
+                                                        data-lat-id="{{ form.latitude.id_for_label }}"
+                                                        data-lon-id="{{ form.longitude.id_for_label }}"
+                                                        style="height:36px;min-width:15px;font-size:1.00rem;"
+                                                        title="Current location">
+                                                    <i class="ti ti-current-location"></i>
+                                                </button>
+                                                <button type="button"
+                                                        class="btn btn-outline-secondary px-1 py-0 px-md-1 py-md-1 px-lg-2 py-lg-2 cf-map-pick-btn"
+                                                        data-bs-toggle="modal" data-bs-target="#cfCoordPickerModal"
+                                                        data-lat-id="{{ form.latitude.id_for_label }}"
+                                                        data-lon-id="{{ form.longitude.id_for_label }}"
+                                                        style="height:36px;min-width:15px;font-size:1.00rem;"
+                                                        title="Select from map">
+                                                    <i class="ti ti-map-pin-2"></i>
+                                                </button>
+                                            </div>
+                                            <div class="form-floating flex-grow-1">
                                                 {{ form.latitude }}
                                                 <label class="form-label" for="id_latitude">LATITUDE</label>
                                             </div>
                                             {% if form.latitude.errors %}
                                                 <div class="text-danger small">{{ form.latitude.errors|striptags }}</div>
                                             {% endif %}
-                                        </div>
-                                        <div class="col-md-5 col-6 mb-0 pt-md-2 pt-2 pb-md-2">
-                                            <div class="form-floating">
+                                            <div class="form-floating flex-grow-1">
                                                 {{ form.longitude }}
                                                 <label class="form-label" for="id_longitude">LONGITUDE</label>
                                             </div>
                                             {% if form.longitude.errors %}
                                                 <div class="text-danger small">{{ form.longitude.errors|striptags }}</div>
                                             {% endif %}
-                                        </div>
-                                        <div class="col-md-1 offset-md-0 col-sm-4 offset-sm-4 d-flex align-items-center ps-md-1 pe-md-0 pb-md-2 pb-2 pt-md-2 pt-0">
-                                            <button
-                                                type="button"
-                                                class="btn btn-outline-secondary w-sm-100 cf-my-location-btn"
-                                                data-lat-id="{{ form.latitude.id_for_label }}"
-                                                data-lon-id="{{ form.longitude.id_for_label }}"
-                                                title="Use Your Location"
-                                                style="height:30px;min-width:30px;font-size:1.0rem;"
-                                            >
-                                                <i class="d-none d-md-block ri ri-gps-fill"></i>
-                                                <i class="d-block d-md-none ri ri-gps-fill"> Current Location</i>
-                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -313,14 +318,11 @@
             {% endfor %}
             </div>
 
-                <div class="mt-sm-5 mt-md-4 d-flex justify-content-between align-items-center">
-                        <button type="submit" class="btn btn-success" id="cfBulkSubmitBtn">
-                            <span id="cfBulkSubmitSpinner" class="spinner-border spinner-border-sm d-none me-1" role="status" aria-hidden="true"></span>
-                            SUBMIT
-                        </button>
-                    <div>
-                        <button type="button" class="btn btn-secondary me-2" onclick="if(confirm('Resetting the Entire form?  Click OK to proceed.')) this.form.reset();">RESET</button>
-                        <button type="button" class="btn btn-info" onclick="window.location.href='{% url 'kiccd_app:recent_cf_events' %}'">CANCEL</button>
+                <div class="mt-3 d-flex justify-content-center">
+                    <div class="btn-group" role="group">
+                        <button type="submit" class="btn btn-success" id="cfBulkSubmitBtn"><span id="cfBulkSubmitSpinner" class="spinner-border spinner-border-sm d-none me-0" role="status" aria-hidden="true"></span> SUBMIT</button>
+                        <button type="button" class="btn btn-secondary ms-1 me-1 d-block d-md-block d-lg-block" data-bs-toggle="tooltip" data-bs-trigger="hover" data-bs-title="Reset" onclick="if(confirm('Resetting the Entire form?  Click OK to proceed.')) this.form.reset();"><i class="ti ti-refresh"></i></button>
+                        <button type="button" class="btn btn-info" data-bs-toggle="tooltip" data-bs-trigger="hover" data-bs-title="Cancel & Return Home" onclick="if(confirm('Cancelling this Entry? Click OK to proceed.')) window.location.href='{% url 'kiccd_app:recent_cf_events' %}'">CANCEL</button>
                     </div>
                 </div>
         </div>
@@ -397,6 +399,121 @@
                 }
             );
         });
+    });
+}());
+</script>
+
+<!-- Net Set Coordinate Picker Modal -->
+<div class="modal fade" id="cfCoordPickerModal" tabindex="-1" aria-labelledby="cfCoordPickerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cfCoordPickerModalLabel"><i class="ti ti-map-pin me-1"></i> Select Net Set Coordinates</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="cf-coord-picker-map"></div>
+                <div id="cfCoordPickerDisplay" class="mt-2 small text-muted d-none">
+                    Selected &mdash; Lat: <strong id="cfCoordPickerLat"></strong>&nbsp;&nbsp;Lon: <strong id="cfCoordPickerLng"></strong>
+                </div>
+                <div class="text-muted small mt-1">Click the map to set coordinates. Drag the marker to adjust.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">DONE</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+    var modal = document.getElementById('cfCoordPickerModal');
+    var display = document.getElementById('cfCoordPickerDisplay');
+    var displayLat = document.getElementById('cfCoordPickerLat');
+    var displayLng = document.getElementById('cfCoordPickerLng');
+    var mapboxToken = '{{ MAPBOX_TOKEN }}';
+    var pickerMap = null;
+    var pickerMarker = null;
+    var activeLat = null;
+    var activeLng = null;
+
+    if (!modal || !mapboxToken) return;
+
+    // Remember which net set's inputs the modal is editing
+    modal.addEventListener('show.bs.modal', function (event) {
+        var btn = event.relatedTarget;
+        activeLat = btn ? document.getElementById(btn.getAttribute('data-lat-id')) : null;
+        activeLng = btn ? document.getElementById(btn.getAttribute('data-lon-id')) : null;
+    });
+
+    function fire(input) {
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function placeMarker(lng, lat) {
+        displayLat.textContent = lat.toFixed(5);
+        displayLng.textContent = lng.toFixed(5);
+        display.classList.remove('d-none');
+        if (pickerMarker) {
+            pickerMarker.setLngLat([lng, lat]);
+            return;
+        }
+        pickerMarker = new mapboxgl.Marker({ color: '#e6d00d', draggable: true })
+            .setLngLat([lng, lat])
+            .addTo(pickerMap);
+        pickerMarker.on('dragend', function () {
+            var p = pickerMarker.getLngLat();
+            setCoordinates(p.lng, p.lat);
+        });
+    }
+
+    function setCoordinates(lng, lat) {
+        if (activeLat && activeLng) {
+            activeLat.value = lat.toFixed(5);
+            activeLng.value = lng.toFixed(5);
+            fire(activeLat);
+            fire(activeLng);
+        }
+        placeMarker(lng, lat);
+    }
+
+    modal.addEventListener('shown.bs.modal', function () {
+        if (!activeLat || !activeLng) return;
+        var latitude = parseFloat(activeLat.value);
+        var longitude = parseFloat(activeLng.value);
+        var hasCoordinates = !isNaN(latitude) && !isNaN(longitude);
+
+        if (!hasCoordinates && pickerMarker) {
+            pickerMarker.remove();
+            pickerMarker = null;
+            display.classList.add('d-none');
+        }
+
+        if (!pickerMap) {
+            mapboxgl.accessToken = mapboxToken;
+            pickerMap = new mapboxgl.Map({
+                container: 'cf-coord-picker-map',
+                style: 'mapbox://styles/cwhickey2020/ckcapjune3emc1imkffjxbtc2',
+                center: hasCoordinates ? [longitude, latitude] : [-85.5, 37.8],
+                zoom: hasCoordinates ? 13 : 6
+            });
+            pickerMap.addControl(new mapboxgl.NavigationControl(), 'top-right');
+            pickerMap.getCanvas().style.cursor = 'crosshair';
+            pickerMap.on('load', function () {
+                if (hasCoordinates) placeMarker(longitude, latitude);
+            });
+            pickerMap.on('click', function (event) {
+                setCoordinates(event.lngLat.lng, event.lngLat.lat);
+            });
+        } else {
+            pickerMap.resize();
+            if (hasCoordinates) {
+                placeMarker(longitude, latitude);
+                pickerMap.flyTo({ center: [longitude, latitude], zoom: 13, speed: 1.6 });
+            }
+        }
     });
 }());
 </script>

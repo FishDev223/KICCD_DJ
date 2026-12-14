@@ -3671,7 +3671,7 @@ class IchpHarvestListView(LoginRequiredMixin, PermissionRequiredMixin, ListView)
     model = IchpCatch
     template_name = 'kiccd_app/pages/ichp-harvest-list.html'
     context_object_name = 'catches'
-    permission_required = 'kiccd_app.view_IchpCatch'
+    permission_required = 'kiccd_app.view_ichpcatch'
     def get_queryset(self):
         return (
             IchpCatch.objects.select_related('event__fisher', 'species', 'event__basin', 'event__site', 'event__datez')
@@ -3763,7 +3763,7 @@ class SubsampleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Subsample
     template_name = 'kiccd_app/pages/ss-data-list.html'
     context_object_name = 'subs'
-    permission_required = 'kiccd_app.view_Subsample'
+    permission_required = 'kiccd_app.view_subsample'
 
     def get_queryset(self):
         return (
