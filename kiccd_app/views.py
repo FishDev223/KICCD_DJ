@@ -147,6 +147,39 @@ def recent_ic_events(request):
     return render(request, 'kiccd_app/pages/recent-ic-events.html', context)
 
 
+@login_required
+def ic_event_cards(request):
+    events = list(
+        IcEvent.objects
+        .select_related('site__pool', 'site__basin', 'gear', 'project', 'crew_lead')
+        .order_by('-event_date', 'site__name', 'effort_num')[:200]
+    )
+
+    summaries = (
+        IcCatch.objects
+        .filter(event_id__in=[e.event_id for e in events])
+        .exclude(species__spp_id=0)
+        .values('event_id', 'species__name')
+        .annotate(
+            total_count=Sum('fish_count'),
+            mean_length=Avg('length_mm'),
+            mean_weight=Avg('weight_g'),
+        )
+        .order_by('species__name')
+    )
+    by_event = {}
+    for row in summaries:
+        by_event.setdefault(row['event_id'], []).append(row)
+
+    for event in events:
+        event.species_summary = by_event.get(event.event_id, [])
+        leader = (event.crew_lead.leader or '').split()
+        event.crew_last_name = leader[-1] if leader else ''
+        event.total_fish = sum(r['total_count'] or 0 for r in event.species_summary)
+
+    return render(request, 'kiccd_app/pages/ic-event-cards.html', {'events': events})
+
+
 def recent_cf_events(request):
     # Create a queryset containing the last 200 records of the IcEvent model
     qs = CfEvent.objects.select_related('observer', 'fisher', 'site', 'gear', 'datez')

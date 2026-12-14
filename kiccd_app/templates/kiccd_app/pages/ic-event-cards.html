@@ -1,0 +1,106 @@
+{% extends 'kiccd_app/vertical.html' %}
+
+{% load static %}
+
+{% block title %}Sampling Effort Summaries{% endblock title %}
+
+{% block page_title %}
+{% include 'kiccd_app/partials/topbar.html' with topbarTitle='Sampling Effort Summaries' %}
+{% endblock page_title %}
+
+{% block page_content %}
+
+<div class="row container-fluid mx-auto py-2">
+    <div class="card col-12">
+        <div class="card-header border-bottom border-dashed d-flex justify-content-between align-items-center mb-0">
+            <h5 class="d-none d-md-block text-muted mb-0">Most recent IC sampling efforts <em>(n = {{ events|length }})</em>. Click an effort to view its results.</h5>
+            <h4 class="d-block d-md-none mb-0 text-center">Effort Summaries</h4>
+            <div class="d-flex gap-2">
+                <a href="{% url 'kiccd_app:ic_event_create' %}" class="btn btn-sm btn-success"><i class="ti ti-copy-plus align-middle me-1 fs-18"></i> EFFORT</a>
+                <a href="{% url 'kiccd_app:ic_catch_create' %}" class="btn btn-sm btn-secondary"><i class="ti ti-copy-plus align-middle me-1 fs-18"></i> RESULTS</a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-end gap-2 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="expandAllEvents">EXPAND ALL</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="collapseAllEvents">COLLAPSE ALL</button>
+            </div>
+
+            {% for event in events %}
+            <div class="card border mb-2">
+                <div class="card-header bg-light p-2 event-card-header" role="button"
+                     data-bs-toggle="collapse" data-bs-target="#eventResults{{ event.event_id }}"
+                     aria-expanded="false" aria-controls="eventResults{{ event.event_id }}">
+                    <div class="row g-1 align-items-center">
+                        <div class="col-6 col-md-1"><small class="text-muted d-block">Date</small><strong>{{ event.event_date|date:"Y-m-d" }}</strong></div>
+                        <div class="col-6 col-md-2"><small class="text-muted d-block">Project</small>{{ event.project.name }}</div>
+                        <div class="col-6 col-md-1"><small class="text-muted d-block">Crew Lead</small>{% if event.crew_last_name %}{{ event.crew_last_name }}{% else %}&mdash;{% endif %}</div>
+                        <div class="col-6 col-md-1"><small class="text-muted d-block">Basin</small>{{ event.site.basin.name }}</div>
+                        <div class="col-6 col-md-1"><small class="text-muted d-block">Pool</small>{{ event.site.pool.name }}</div>
+                        <div class="col-6 col-md-2"><small class="text-muted d-block">Site</small>{{ event.site.name }}</div>
+                        <div class="col-6 col-md-1"><small class="text-muted d-block">Gear</small>{{ event.gear.name }}</div>
+                        <div class="col-3 col-md-1"><small class="text-muted d-block">Run/Net</small>{{ event.effort_num }}</div>
+                        <div class="col-3 col-md-1"><small class="text-muted d-block">Effort (min)</small>{% if event.effort_min is not None %}{{ event.effort_min }}{% else %}&mdash;{% endif %}</div>
+                    </div>
+                </div>
+                <div id="eventResults{{ event.event_id }}" class="collapse event-results">
+                    <div class="card-body p-2">
+                        {% if event.species_summary %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped mb-1">
+                                <thead>
+                                    <tr>
+                                        <th>Species</th>
+                                        <th class="text-end">Total Count</th>
+                                        <th class="text-end">Mean Length (mm)</th>
+                                        <th class="text-end">Mean Weight (g)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in event.species_summary %}
+                                    <tr>
+                                        <td>{{ row.species__name }}</td>
+                                        <td class="text-end">{{ row.total_count|default_if_none:0 }}</td>
+                                        <td class="text-end">{% if row.mean_length is not None %}{{ row.mean_length|floatformat:1 }}{% else %}&mdash;{% endif %}</td>
+                                        <td class="text-end">{% if row.mean_weight is not None %}{{ row.mean_weight|floatformat:1 }}{% else %}&mdash;{% endif %}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-semibold">
+                                        <td>All Species</td>
+                                        <td class="text-end">{{ event.total_fish }}</td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted fst-italic mb-0">No fish captured or no results entered for this effort.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted mb-0">No sampling efforts found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock page_content %}
+
+{% block extra_javascript %}
+<script>
+(function () {
+    function setAll(show) {
+        document.querySelectorAll('.event-results').forEach(function (el) {
+            bootstrap.Collapse.getOrCreateInstance(el, { toggle: false })[show ? 'show' : 'hide']();
+        });
+    }
+    document.getElementById('expandAllEvents').addEventListener('click', function () { setAll(true); });
+    document.getElementById('collapseAllEvents').addEventListener('click', function () { setAll(false); });
+}());
+</script>
+{% endblock extra_javascript %}
