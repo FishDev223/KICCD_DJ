@@ -168,7 +168,6 @@
                                             <div class="list-group mt-md-0">
                                                 <a href="{% url 'kiccd_app:ic_filtered' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Filterable Agency Sampling Data</a>
                                                 <a href="{% url 'kiccd_app:recent_ic_events' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View Last 200 Sampling Efforts</a>
-                                                <a href="{% url 'kiccd_app:ic_event_cards' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View Sampling Effort Summary Cards</a>
                                                 <a href="{% url 'kiccd_app:recent_ic_catch' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View Most Recent Catch Data (n=1000)</a>
                                                 <a href="{% url 'kiccd_app:ic_catch_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View ALL Sampling Data <em>...Slow loading table!</em></a>
                                                 <a href="{% url 'kiccd_app:ic_age_growth_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View Age & Growth Data</a>
@@ -181,7 +180,6 @@
                                             <div class="list-group mt-md-0">
                                                 <a href="{% url 'kiccd_app:ic_filtered' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Filterable Data</a>
                                                 <a href="{% url 'kiccd_app:recent_ic_events' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Recent Efforts (200)</a>
-                                                <a href="{% url 'kiccd_app:ic_event_cards' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Effort Summary Cards</a>
                                                 <a href="{% url 'kiccd_app:recent_ic_catch' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Latest Catch Data (1000)</a>
                                                 <a href="{% url 'kiccd_app:ic_catch_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>ALL Agency Data <em>(big table)</em></a>
                                                 <a href="{% url 'kiccd_app:ic_age_growth_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>A&G Data</a>
@@ -252,6 +250,7 @@
                                             <p class="text-body-secondary"><span class="px-1 rounded me-1 fw-semibold d-inline-block bg-info-subtle text-secondary float-start">AGENCY WORK</span> <em>Field sampling conducted for Invasive Carp projects</em></p>
                                             <div class="list-group mt-md-0">
                                                 {% comment %} <p class="text-body-secondary"><em>Under Development</em></p> {% endcomment %}
+                                                <a href="{% url 'kiccd_app:ic_event_cards' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Catch Summaries by Event <em>(filterable)</em></a>
                                                 <a href="{% url 'kiccd_app:ic_length_dist' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Length Frequency Distributions <em>(interactive)</em></a>
                                                 <a href="{% url 'kiccd_app:ic_age_growth_length_at_age' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Length-at-Age Analysis <em>(filterable)</em></a>
                                                 {% comment %} 
@@ -267,6 +266,7 @@
                                             <p class="text-body-secondary"><span class="px-1 rounded me-1 fw-semibold d-inline-block bg-info-subtle text-secondary float-start">AGENCY WORK</span> <em>Invasive Carp Sampling</em></p>
                                             <div class="list-group mt-md-0">
                                                 {% comment %} <p class="text-body-secondary"><em>Under Development</em></p> {% endcomment %}
+                                                <a href="{% url 'kiccd_app:ic_event_cards' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Event Results</a>
                                                 <a href="{% url 'kiccd_app:ic_length_dist' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Length Frequencies</a>
                                                 <a href="{% url 'kiccd_app:ic_age_growth_length_at_age' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Length-at-Age Table</a>
                                                 {% comment %} 

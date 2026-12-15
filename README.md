@@ -15,6 +15,14 @@ repository. A separate local copy of the database is used for development.
 - **Agency sampling:** record sampling sites, field efforts, individual catch,
   and age-and-growth data; review recent and filtered records, length
   distributions, and length-at-age results.
+  Effort summary cards can be filtered by year, season, month, project, basin,
+  and pool across all events. The page initially shows the 50 most recent
+  events; applying a filter shows all matches. Results are ordered by date
+  descending, crew leader's displayed last name, and run/net number.
+  The CSV download includes event details and individual catch records for the
+  displayed events, including events without catches, and shows the crew
+  leader's displayed last name. Text that could be
+  interpreted as a spreadsheet formula is prefixed with an apostrophe.
 - **Contract fishing (CF):** enter individual or batch fishing efforts, catch,
   fishing sites, and fish subsamples; review filtered reports, monthly charts,
   and daily catch rates.

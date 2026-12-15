@@ -1,4 +1,5 @@
 from decimal import Decimal
+import csv
 import json
 from math import sqrt
 from datetime import datetime
@@ -6,15 +7,14 @@ from zoneinfo import ZoneInfo
 
 from django.db import transaction
 from django.db.models import Avg, Count, DecimalField, IntegerField, Sum, Value, F, ExpressionWrapper, Q, Max, Min, Case, When
-from django.db.models.functions import Coalesce, ExtractYear
+from django.db.models.functions import Coalesce, ExtractYear, Length, Reverse, StrIndex, Substr, Trim
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import Group
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.core.paginator import Paginator
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.template import TemplateDoesNotExist
 from django.views.generic import ListView
 from django.forms import modelformset_factory
@@ -149,15 +149,103 @@ def recent_ic_events(request):
 
 @login_required
 def ic_event_cards(request):
-    events = list(
-        IcEvent.objects
-        .select_related('site__pool', 'site__basin', 'gear', 'project', 'crew_lead')
-        .order_by('-event_date', 'site__name', 'effort_num')[:200]
+    base_events = IcEvent.objects.all()
+    years = base_events.order_by('-datez__cal_year').values_list('datez__cal_year', flat=True).distinct()
+    seasons = (base_events.exclude(datez__ic_season='')
+               .order_by('datez__ic_season').values_list('datez__ic_season', flat=True).distinct())
+    options = {
+        'year': [(year, year) for year in years],
+        'season': [(season, season) for season in seasons],
+        'month': base_events.order_by('datez__ic_month1', 'datez__ic_month2')
+                            .values_list('datez__ic_month1', 'datez__ic_month2').distinct(),
+        'project': base_events.order_by('project__name', 'project_id')
+                              .values_list('project_id', 'project__name').distinct(),
+        'basin': base_events.order_by('site__basin__name', 'site__basin_id')
+                            .values_list('site__basin_id', 'site__basin__name').distinct(),
+        'pool': base_events.order_by('site__pool__name', 'site__pool_id')
+                           .values_list('site__pool_id', 'site__pool__name').distinct(),
+    }
+    filter_form = IcEventCardFilterForm(request.GET or None, options=options)
+    queryset = base_events.select_related('site__pool', 'site__basin', 'gear', 'project', 'crew_lead')
+    filters_applied = False
+    if filter_form.is_bound:
+        if filter_form.is_valid():
+            for name, lookup in (
+                ('year', 'datez__cal_year'), ('season', 'datez__ic_season'),
+                ('month', 'datez__ic_month1'), ('project', 'project_id'),
+                ('basin', 'site__basin_id'), ('pool', 'site__pool_id'),
+            ):
+                if filter_form.cleaned_data[name]:
+                    filters_applied = True
+                    queryset = queryset.filter(**{lookup: filter_form.cleaned_data[name]})
+        else:
+            queryset = queryset.none()
+
+    if request.GET.get('export') == 'csv' and filter_form.errors:
+        return HttpResponseBadRequest('Cannot export with invalid filters.')
+
+    if request.GET.get('export') == 'csv':
+        queryset = queryset.select_related('agency', 'site__trib')
+
+    queryset = queryset.annotate(
+        _crew_name=Trim(Coalesce('crew_lead__leader', Value(''))),
+    ).annotate(
+        _last_space=StrIndex(Reverse('_crew_name'), Value(' ')),
+    ).annotate(
+        crew_last_name=Case(
+            When(_last_space=0, then=F('_crew_name')),
+            default=Substr('_crew_name', Length('_crew_name') - F('_last_space') + 2),
+        ),
     )
+    queryset = queryset.order_by('-event_date', 'crew_last_name', 'effort_num', 'event_id')
+    if not filters_applied:
+        queryset = queryset[:50]
+    events = list(queryset)
+
+    if request.GET.get('export') == 'csv':
+        catches_by_event = {}
+        catches = (
+            IcCatch.objects.filter(event__in=queryset)
+            .select_related('species', 'fish_sex')
+            .order_by('event_id', 'catch_id')
+        )
+        for catch in catches:
+            catches_by_event.setdefault(catch.event_id, []).append(catch)
+
+        response = HttpResponse(content_type='text/csv; charset=utf-8')
+        response['Content-Disposition'] = 'attachment; filename="sampling-effort-data.csv"'
+        writer = csv.writer(response)
+        writer.writerow([
+            'Date', 'Project', 'Agency', 'Crew Leader', 'Basin', 'Pool',
+            'Tributary', 'Site Name', 'Gear', 'Run/Net', 'Effort (min)',
+            'Species', 'Sex', 'Length (mm)', 'Weight (g)', 'Count',
+        ])
+
+        def csv_value(value):
+            if isinstance(value, str) and value.lstrip().startswith(('=', '+', '-', '@')):
+                return "'" + value
+            if isinstance(value, str) and value.startswith(('\t', '\r', '\n')):
+                return "'" + value
+            return value
+
+        for event in events:
+            event_values = [
+                event.event_date, event.project.name, event.agency.abbrev,
+                event.crew_last_name, event.site.basin.name, event.site.pool.name,
+                event.site.trib.name, event.site.name, event.gear.name,
+                event.effort_num, event.effort_min,
+            ]
+            for catch in catches_by_event.get(event.event_id, [None]):
+                catch_values = (
+                    [catch.species.name, catch.fish_sex.name, catch.length_mm, catch.weight_g, catch.fish_count]
+                    if catch is not None else ['', '', '', '', '']
+                )
+                writer.writerow([csv_value(value) for value in event_values + catch_values])
+        return response
 
     summaries = (
         IcCatch.objects
-        .filter(event_id__in=[e.event_id for e in events])
+        .filter(event__in=queryset)
         .exclude(species__spp_id=0)
         .values('event_id', 'species__name')
         .annotate(
@@ -173,11 +261,22 @@ def ic_event_cards(request):
 
     for event in events:
         event.species_summary = by_event.get(event.event_id, [])
-        leader = (event.crew_lead.leader or '').split()
-        event.crew_last_name = leader[-1] if leader else ''
+        for row in event.species_summary:
+            row['cpue'] = (
+                Decimal(row['total_count']) * 60 / event.effort_min
+                if row['total_count'] is not None and event.effort_min is not None and event.effort_min > 0
+                else None
+            )
         event.total_fish = sum(r['total_count'] or 0 for r in event.species_summary)
 
-    return render(request, 'kiccd_app/pages/ic-event-cards.html', {'events': events})
+    export_params = request.GET.copy()
+    export_params['export'] = 'csv'
+    return render(request, 'kiccd_app/pages/ic-event-cards.html', {
+        'events': events,
+        'filter_form': filter_form,
+        'filters_applied': filters_applied,
+        'export_query': export_params.urlencode(),
+    })
 
 
 def recent_cf_events(request):

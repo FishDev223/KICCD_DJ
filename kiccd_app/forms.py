@@ -4,6 +4,22 @@ from django import forms
 from decimal import Decimal, ROUND_HALF_UP
 from .models import *
 
+
+class IcEventCardFilterForm(forms.Form):
+    year = forms.ChoiceField(required=False)
+    season = forms.ChoiceField(required=False)
+    month = forms.ChoiceField(required=False)
+    project = forms.ChoiceField(required=False)
+    basin = forms.ChoiceField(required=False)
+    pool = forms.ChoiceField(required=False)
+
+    def __init__(self, *args, options, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            field.choices = [('', 'All')] + list(options[name])
+            field.widget.attrs['class'] = 'form-select'
+
+
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(required=True, help_text='Required. Enter a valid email address.')
     
