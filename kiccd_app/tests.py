@@ -265,10 +265,13 @@ class IcEventCardExportTests(SimpleTestCase):
 		request = RequestFactory().get(reverse('kiccd_app:ic_event_cards'), {'export': 'csv'})
 		request.user = get_user_model()(username='test-user')
 		events = [
-			self.make_event(1, event_date=date(2025, 1, 2), effort_min=Decimal('12.50')),
+			self.make_event(1, event_date=date(2025, 1, 2), effort_min=Decimal('12.50'),
+							latitude=Decimal('37.12345'), longitude=Decimal('-85.67890')),
 			self.make_event(2, event_date=date(2025, 1, 1)),
 		]
 		events[0].site.name = '=formula'
+		events[0].site.latitude = Decimal('38.00000')
+		events[0].site.longitude = Decimal('-86.00000')
 		events[1].crew_lead.leader = None
 		events[1].crew_last_name = ''
 		catches = [
@@ -297,19 +300,22 @@ class IcEventCardExportTests(SimpleTestCase):
 		rows = list(reader)
 		self.assertEqual(reader.fieldnames, [
 			'Date', 'Project', 'Agency', 'Crew Leader', 'Basin', 'Pool',
-			'Tributary', 'Site Name', 'Gear', 'Run/Net', 'Effort (min)',
+			'Tributary', 'Site Name', 'Event Latitude', 'Event Longitude',
+			'Gear', 'Run/Net', 'Effort (min)',
 			'Species', 'Sex', 'Length (mm)', 'Weight (g)', 'Count',
 		])
 		self.assertEqual(len(rows), 3)
 		self.assertEqual(list(rows[0].values()), [
 			'2025-01-02', 'Test Project', 'TA', 'Smith', 'Basin', 'Pool',
-			'Tributary', "'=formula", 'Gear', '1', '12.50',
+			'Tributary', "'=formula", '37.12345', '-85.67890', 'Gear', '1', '12.50',
 			'Silver, Carp', 'Female', '25.1', '50.0', '4',
 		])
 		self.assertEqual(rows[1]['Species'], 'No Fish')
+		self.assertEqual((rows[1]['Event Latitude'], rows[1]['Event Longitude']), ('37.12345', '-85.67890'))
 		self.assertEqual(rows[1]['Sex'], "'\tformula")
 		self.assertEqual(rows[1]['Count'], '0')
 		self.assertEqual(rows[2]['Run/Net'], '2')
+		self.assertEqual((rows[2]['Event Latitude'], rows[2]['Event Longitude']), ('', ''))
 		self.assertEqual(rows[2]['Crew Leader'], '')
 		self.assertEqual([rows[2][name] for name in ('Species', 'Sex', 'Length (mm)', 'Weight (g)', 'Count')], [''] * 5)
 

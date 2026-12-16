@@ -217,7 +217,8 @@ def ic_event_cards(request):
         writer = csv.writer(response)
         writer.writerow([
             'Date', 'Project', 'Agency', 'Crew Leader', 'Basin', 'Pool',
-            'Tributary', 'Site Name', 'Gear', 'Run/Net', 'Effort (min)',
+            'Tributary', 'Site Name', 'Event Latitude', 'Event Longitude',
+            'Gear', 'Run/Net', 'Effort (min)',
             'Species', 'Sex', 'Length (mm)', 'Weight (g)', 'Count',
         ])
 
@@ -232,7 +233,7 @@ def ic_event_cards(request):
             event_values = [
                 event.event_date, event.project.name, event.agency.abbrev,
                 event.crew_last_name, event.site.basin.name, event.site.pool.name,
-                event.site.trib.name, event.site.name, event.gear.name,
+                event.site.trib.name, event.site.name, event.latitude, event.longitude, event.gear.name,
                 event.effort_num, event.effort_min,
             ]
             for catch in catches_by_event.get(event.event_id, [None]):
