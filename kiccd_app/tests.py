@@ -7,7 +7,7 @@ import sqlite3
 from types import SimpleNamespace
 
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.template.loader import render_to_string
 from django.contrib.auth import get_user_model
@@ -344,6 +344,80 @@ class IcEventCardExportTests(SimpleTestCase):
 					catch_objects.filter.assert_called_once_with(event__in=events)
 				else:
 					catch_objects.filter.assert_not_called()
+
+
+class IcEventCatchDetailsTests(SimpleTestCase):
+	def test_event_catches_and_admin_edit_permissions(self):
+		event = IcEvent(event_id=17)
+		catches = [
+			IcCatch(catch_id=8, event_id=17, species=FishSpecies(name='<Carp>'),
+					fish_sex=FishSex(name='Female'), fish_count=0, length_mm=Decimal('123.4')),
+			IcCatch(catch_id=9, event_id=17, species=FishSpecies(name='Bass'),
+					fish_sex=FishSex(name='Unknown'), fish_count=2),
+		]
+		url = reverse('kiccd_app:ic_event_catch_details', args=[17])
+		for is_staff, permission, can_edit in ((True, True, True), (True, False, False), (False, True, False)):
+			with self.subTest(is_staff=is_staff, permission=permission):
+				request = RequestFactory().get(url)
+				request.user = get_user_model()(username='test', is_staff=is_staff)
+				request.user.has_perm = lambda perm: permission and perm == 'kiccd_app.change_iccatch'
+				with patch('kiccd_app.views.get_object_or_404', return_value=event) as get_event, \
+						patch('kiccd_app.views.IcCatch.objects') as objects:
+					objects.filter.return_value.select_related.return_value.order_by.return_value = catches
+					response = resolve(url).func(request, event_id=17)
+				get_event.assert_called_once_with(IcEvent, pk=17)
+				objects.filter.assert_called_once_with(event=event)
+				self.assertContains(response, '&lt;Carp&gt;', html=False)
+				self.assertContains(response, '123.4')
+				self.assertContains(response, '<td>0</td>', html=False)
+				self.assertContains(response, '<th>Species</th>', html=False)
+				self.assertContains(response, '<th>Sex</th>', html=False)
+				self.assertContains(response, '<th>Length (mm)</th>', html=False)
+				self.assertContains(response, '<th>Weight (g)</th>', html=False)
+				self.assertContains(response, '<th>Count</th>', html=False)
+				self.assertNotContains(response, '<th>ID</th>', html=False)
+				self.assertNotContains(response, '<th>Gonad Stage</th>', html=False)
+				edit_url = reverse('admin:kiccd_app_iccatch_change', args=[8])
+				if can_edit:
+					self.assertContains(response, edit_url)
+					self.assertContains(response, 'target="_blank"')
+					self.assertContains(response, 'title="Edit this record (opens a new tab)"')
+					self.assertContains(response, 'class="ti ti-pencil"')
+					self.assertContains(response, reverse('admin:kiccd_app_iccatch_change', args=[9]))
+				else:
+					self.assertNotContains(response, edit_url)
+
+	def test_empty_missing_and_anonymous(self):
+		url = reverse('kiccd_app:ic_event_catch_details', args=[17])
+		request = RequestFactory().get(url)
+		request.user = AnonymousUser()
+		self.assertEqual(resolve(url).func(request, event_id=17).status_code, 302)
+		request.user = get_user_model()(username='test')
+		with patch('kiccd_app.views.get_object_or_404', return_value=IcEvent(event_id=17)), \
+				patch('kiccd_app.views.IcCatch.objects') as objects:
+			objects.filter.return_value.select_related.return_value.order_by.return_value = []
+			response = resolve(url).func(request, event_id=17)
+		self.assertContains(response, 'No catch records entered')
+		with patch('kiccd_app.views.get_object_or_404', side_effect=Http404):
+			with self.assertRaises(Http404):
+				resolve(url).func(request, event_id=17)
+
+	def test_card_renders_details_button_for_event(self):
+		for summary, message in (
+			([], 'No fish captured during this effort.'),
+			([{'species__name': 'Carp', 'total_count': 2}], '*Catch rate unavailable'),
+		):
+			with self.subTest(summary=summary):
+				event = SimpleNamespace(event_id=17, species_summary=summary, event_date=date(2025, 1, 1),
+										site=SimpleNamespace(name='Site'), effort_num=2)
+				html = render_to_string('kiccd_app/pages/ic-event-cards.html', {'events': [event]})
+				self.assertIn(reverse('kiccd_app:ic_event_catch_details', args=[17]), html)
+				self.assertIn('data-bs-target="#eventCatchModal"', html)
+				self.assertIn('title="View Catch Data"', html)
+				self.assertIn('class="ti ti-eye"', html)
+				self.assertLess(html.index(message), html.index('title="View Catch Data"'))
+				self.assertNotIn('VIEW CATCH', html)
+				self.assertNotIn('card-footer', html)
 
 
 class CatchListPermissionTests(SimpleTestCase):

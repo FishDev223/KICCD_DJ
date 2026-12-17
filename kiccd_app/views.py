@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from django.db import transaction
 from django.db.models import Avg, Count, DecimalField, IntegerField, Sum, Value, F, ExpressionWrapper, Q, Max, Min, Case, When
 from django.db.models.functions import Coalesce, ExtractYear, Length, Reverse, StrIndex, Substr, Trim
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.forms import AuthenticationForm
@@ -277,6 +277,19 @@ def ic_event_cards(request):
         'filter_form': filter_form,
         'filters_applied': filters_applied,
         'export_query': export_params.urlencode(),
+    })
+
+
+@login_required
+def ic_event_catch_details(request, event_id):
+    event = get_object_or_404(IcEvent, pk=event_id)
+    catches = IcCatch.objects.filter(event=event).select_related('species', 'fish_sex').order_by('catch_id')
+    return render(request, 'kiccd_app/partials/ic-event-catch-details.html', {
+        'catches': catches,
+        'can_edit_catch': (
+            request.user.is_active and request.user.is_staff
+            and request.user.has_perm('kiccd_app.change_iccatch')
+        ),
     })
 
 

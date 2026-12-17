@@ -23,6 +23,8 @@ repository. A separate local copy of the database is used for development.
   displayed events, including events without catches, and shows the crew
   leader's displayed last name. Text that could be
   interpreted as a spreadsheet formula is prefixed with an apostrophe.
+  Expand an effort and select View Catch to inspect its individual records;
+  staff with catch-change permission can open records in the admin editor.
 - **Contract fishing (CF):** enter individual or batch fishing efforts, catch,
   fishing sites, and fish subsamples; review filtered reports, monthly charts,
   and daily catch rates.

@@ -88,7 +88,7 @@
                                     <tr>
                                         <th>Species</th>
                                         <th class="text-end">Total Count</th>
-                                        <th class="text-end">CPUE (fish/hr)</th>
+                                        <th class="text-end">Catch Rate (f/h)*</th>
                                         <th class="text-end">Mean Length (mm)</th>
                                         <th class="text-end">Mean Weight (g)</th>
                                     </tr>
@@ -115,16 +115,42 @@
                                 </tfoot>
                             </table>
                         </div>
-                        <p class="text-muted small mb-0">CPUE is unavailable when the count is missing or effort is not greater than zero.</p>
-                        {% else %}
-                        <p class="text-muted fst-italic mb-0">No fish captured or no results entered for this effort.</p>
                         {% endif %}
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            {% if event.species_summary %}
+                            <p class="text-muted small mb-0">*Catch rate unavailable when no fish were captured.</p>
+                            {% else %}
+                            <p class="text-muted fst-italic mb-0">No fish captured during this effort.</p>
+                            {% endif %}
+                            <button type="button" class="btn btn-sm btn-outline-primary flex-shrink-0"
+                                    data-bs-toggle="modal" data-bs-target="#eventCatchModal"
+                                    data-catch-url="{% url 'kiccd_app:ic_event_catch_details' event.event_id %}"
+                                    data-event-label="{{ event.event_date|date:'Y-m-d' }} – {{ event.site.name }} (#{{ event.effort_num }})"
+                                    title="View Catch Data" aria-label="View Catch Data">
+                                <i class="ti ti-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
             {% empty %}
             <p class="text-muted mb-0">No sampling efforts match the selected filters.</p>
             {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="eventCatchModal" tabindex="-1" aria-labelledby="eventCatchModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="eventCatchModalTitle">Catch Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="eventCatchModalBody" aria-live="polite"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CLOSE</button>
+            </div>
         </div>
     </div>
 </div>
@@ -153,6 +179,36 @@
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.js"></script>
 <script>
 (function () {
+    var catchModal = document.getElementById('eventCatchModal');
+    var catchTitle = document.getElementById('eventCatchModalTitle');
+    var catchBody = document.getElementById('eventCatchModalBody');
+    var catchRequest = null;
+    catchModal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        if (catchRequest) catchRequest.abort();
+        catchRequest = new AbortController();
+        var request = catchRequest;
+        catchTitle.textContent = 'Catch Details — ' + button.dataset.eventLabel;
+        catchBody.textContent = 'Loading catch records…';
+        fetch(button.dataset.catchUrl, { signal: request.signal })
+            .then(function (response) {
+                if (!response.ok || response.redirected) throw new Error('Unable to load catch records.');
+                return response.text();
+            })
+            .then(function (html) {
+                if (catchRequest === request) catchBody.innerHTML = html;
+            })
+            .catch(function (error) {
+                if (error.name !== 'AbortError' && catchRequest === request) {
+                    catchBody.textContent = 'Unable to load catch records. Please try again or sign in again.';
+                }
+            });
+    });
+    catchModal.addEventListener('hidden.bs.modal', function () {
+        if (catchRequest) catchRequest.abort();
+        catchRequest = null;
+    });
+
     var modalEl = document.getElementById('eventLocationModal');
     var titleEl = document.getElementById('eventLocationTitle');
     var coordsEl = document.getElementById('eventLocationCoords');

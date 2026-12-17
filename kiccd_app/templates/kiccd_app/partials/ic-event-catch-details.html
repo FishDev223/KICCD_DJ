@@ -1,0 +1,32 @@
+{% if catches %}
+<div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Species</th>
+                <th>Sex</th>
+                <th>Length (mm)</th>
+                <th>Weight (g)</th>
+                <th>Count</th>
+                {% if can_edit_catch %}<th>Action</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for catch in catches %}
+            <tr>
+                <td>{{ catch.species.name }}</td>
+                <td>{{ catch.fish_sex.name }}</td>
+                <td>{% if catch.length_mm is not None %}{{ catch.length_mm }}{% else %}&mdash;{% endif %}</td>
+                <td>{% if catch.weight_g is not None %}{{ catch.weight_g }}{% else %}&mdash;{% endif %}</td>
+                <td>{% if catch.fish_count is not None %}{{ catch.fish_count }}{% else %}&mdash;{% endif %}</td>
+                {% if can_edit_catch %}
+                <td><a href="{% url 'admin:kiccd_app_iccatch_change' catch.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary" title="Edit record in a new tab" aria-label="Edit catch {{ catch.catch_id }} (opens a new tab)"><i class="ti ti-pencil" aria-hidden="true"></i></a></td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted mb-0">No catch records entered for this effort.</p>
+{% endif %}

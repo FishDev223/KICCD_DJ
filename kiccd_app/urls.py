@@ -21,6 +21,7 @@ urlpatterns = [
     path('sampling/events/add/', _views.ic_event_create, name='ic_event_create'),
     path('sampling/events/recent/', _views.recent_ic_events, name='recent_ic_events'),
     path('sampling/events/cards/', _views.ic_event_cards, name='ic_event_cards'),
+    path('sampling/events/<int:event_id>/catch/', _views.ic_event_catch_details, name='ic_event_catch_details'),
     path('sampling/results/add/', _views.ic_catch_create, name='ic_catch_create'),
     path('sampling/combined-add/', _views.ic_combined_create, name='ic_combined_create'),
     path('sampling/results/', IcCatchListView.as_view(), name='ic_catch_list'),
