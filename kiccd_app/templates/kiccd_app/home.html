@@ -59,16 +59,16 @@
                                 <i class="ri ri-menu-add-line me-1 fs-18"></i> ADD DATA
                             </a>
                             <a class="nav-link" id="v-pills-viewdata-tab" data-bs-toggle="pill" href="#v-pills-viewdata" role="tab" aria-controls="v-pills-viewdata" aria-selected="false">
-                                <i class="ri ri-table-line me-1 fs-18"></i> VIEW DATA
+                                <i class="ri ri-table-line me-1 fs-18"></i> SEE DATA
                             </a>
                             <a class="nav-link" id="v-pills-ra-tab" data-bs-toggle="pill" href="#v-pills-ra" role="tab" aria-controls="v-pills-ra" aria-selected="false">
-                                <i class="ri ri-line-chart-line me-1 fs-18"></i> SEE RESULTS
+                                <i class="ri ri-line-chart-line me-1 fs-18"></i> RESULTS
                             </a>
                             <a class="nav-link" id="v-pills-site-tab" data-bs-toggle="pill" href="#v-pills-site" role="tab" aria-controls="v-pills-site" aria-selected="false">
-                                <i class="ri ri-road-map-line me-1 fs-18"></i> SITE DETAILS
+                                <i class="ri ri-road-map-line me-1 fs-18"></i> SITE INFO
                             </a>
                             <a class="nav-link" id="v-pills-lookup-tab" data-bs-toggle="pill" href="#v-pills-lookup" role="tab" aria-controls="v-pills-lookup" aria-selected="false">
-                                <i class="ri ri-menu-search-line me-1 fs-18"></i> LOOKUP TABLES
+                                <i class="ri ri-menu-search-line me-1 fs-18"></i> OTHER TABLES
                             </a>
                         </div>
                     </div> <!-- end col-->
@@ -89,7 +89,6 @@
                                                 <a href="{% url 'kiccd_app:ic_event_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add New Sampling Effort (w/o Catch Data)</a>
                                                 <a href="{% url 'kiccd_app:ic_catch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add Catch Data to Existing Effort</a>
                                                 <a href="{% url 'kiccd_app:ic_age_growth_bulk_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add New Age & Growth Data</a>
-                                                <a href="{% url 'kiccd_app:sample_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add a New Sampling Site</a>
                                             </div>
                                         </div>
                                         <!-- New Agency Data Section (Mobile) -->
@@ -100,7 +99,6 @@
                                                 <a href="{% url 'kiccd_app:ic_event_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Sampling Effort Only</a>
                                                 <a href="{% url 'kiccd_app:ic_catch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Catch Data (Previous Effort)</a>
                                                 <a href="{% url 'kiccd_app:ic_age_growth_bulk_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>New A&G Data</a>
-                                                <a href="{% url 'kiccd_app:sample_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>New Sample Site</a>
                                             </div>
                                         </div>
                                     </div>
@@ -112,7 +110,6 @@
                                                 <a href="{% url 'kiccd_app:cf_catch_batch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add Contract Fishing Catch Data</a>
                                                 <a href="{% url 'kiccd_app:cf_event_batch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add Contract Fishing Efforts (in Bulk)</a>
                                                 <a href="{% url 'kiccd_app:subsample_bulk_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add a Contract Fishing Subsample</a>
-                                                <a href="{% url 'kiccd_app:cf_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add a New Contract Fishing Site</a>
                                             </div>
                                         </div>
                                         <!-- New Contract Fishing Data Section (Mobile) -->
@@ -137,7 +134,6 @@
                                                 <a href="{% url 'kiccd_app:ichp_event_and_catch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add a Combined ICHP Catch & Effort (1 net)</a>
                                                 <a href="{% url 'kiccd_app:ichp_event_set_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add ICHP Fishing Effort Only (multiple nets)</a>
                                                 <a href="{% url 'kiccd_app:ichp_catch_batch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add ICHP Reported Harvest (Existing Effort)</a>
-                                                <a href="{% url 'kiccd_app:hp_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add New IC Harvest Site</a>
                                             </div>
                                         </div>
                                         <!-- New IC Harvest Program Data Section (Mobile) -->
@@ -150,7 +146,6 @@
                                                 <a href="{% url 'kiccd_app:ichp_event_and_catch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Combined ICHP Entry</a>
                                                 <a href="{% url 'kiccd_app:ichp_event_set_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>ICHP Effort Only</a>
                                                 <a href="{% url 'kiccd_app:ichp_catch_batch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>ICHP Harvest (Saved Effort)</a>
-                                                <a href="{% url 'kiccd_app:hp_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>New ICHP Site</a>
                                             </div>
                                         </div>
                                     </div>
@@ -171,7 +166,6 @@
                                                 <a href="{% url 'kiccd_app:recent_ic_catch' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View Most Recent Catch Data (n=1000)</a>
                                                 <a href="{% url 'kiccd_app:ic_catch_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View ALL Sampling Data <em>...Slow loading table!</em></a>
                                                 <a href="{% url 'kiccd_app:ic_age_growth_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View Age & Growth Data</a>
-                                                <a href="{% url 'kiccd_app:sample_sites' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View Agency Sample Sites</a>
                                             </div>
                                         </div>
                                         <!-- New Agency Data Section (Mobile) -->
@@ -183,7 +177,6 @@
                                                 <a href="{% url 'kiccd_app:recent_ic_catch' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Latest Catch Data (1000)</a>
                                                 <a href="{% url 'kiccd_app:ic_catch_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>ALL Agency Data <em>(big table)</em></a>
                                                 <a href="{% url 'kiccd_app:ic_age_growth_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>A&G Data</a>
-                                                <a href="{% url 'kiccd_app:sample_sites' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Sample Site List</a>
                                             </div>
                                         </div>
                                     </div>
@@ -195,7 +188,6 @@
                                                 <a href="{% url 'kiccd_app:cf_report_filtered' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Filterable Contract Fishing Data</a>
                                                 <a href="{% url 'kiccd_app:recent_cf_events' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View Last 200 Contract Fishing Efforts</a>
                                                 <a href="{% url 'kiccd_app:cf_catch_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View ALL Contract Fishing Data <em>...Slow loading table!</em></a>
-                                                <a href="{% url 'kiccd_app:cf_sites' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View Contract Fishing Sites</a>
                                             </div>
                                         </div>
                                         <!-- New Contract Fishing Data Section (Mobile) -->
@@ -205,7 +197,6 @@
                                                 <a href="{% url 'kiccd_app:cf_report_filtered' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Filterable CF Data</a>
                                                 <a href="{% url 'kiccd_app:recent_cf_events' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Recent CF Efforts (200)</a>
                                                 <a href="{% url 'kiccd_app:cf_catch_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>ALL CF Data <em>(Big table!)</em></a>
-                                                <a href="{% url 'kiccd_app:cf_sites' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>CF Site List</a>
                                             </div>
                                         </div>
                                     </div>
@@ -220,7 +211,6 @@
                                                 <a href="{% url 'kiccd_app:ichp_event_and_catch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add a Combined ICHP Catch & Effort (1 net)</a>
                                                 <a href="{% url 'kiccd_app:ichp_event_set_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add ICHP Fishing Effort Only (multiple nets)</a>
                                                 <a href="{% url 'kiccd_app:ichp_catch_batch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add ICHP Reported Harvest (Existing Effort)</a>
-                                                <a href="{% url 'kiccd_app:hp_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Add New IC Harvest Site</a>
                                             </div>
                                         </div>
                                         <!-- New IC Harvest Program Data Section (Mobile) -->
@@ -233,7 +223,6 @@
                                                 <a href="{% url 'kiccd_app:ichp_event_and_catch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Combined ICHP Entry</a>
                                                 <a href="{% url 'kiccd_app:ichp_event_set_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>ICHP Effort Only</a>
                                                 <a href="{% url 'kiccd_app:ichp_catch_batch_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>ICHP Harvest (Saved Effort)</a>
-                                                <a href="{% url 'kiccd_app:hp_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>New ICHP Site</a>
                                             </div>
                                         </div>
                                     </div>
@@ -285,26 +274,20 @@
                                         <div class="card-body shadow-sm rounded d-none d-md-block">
                                             <p class="text-body-secondary"><span class="px-1 rounded me-1 fw-semibold d-inline-block bg-info-subtle text-secondary float-start">CONTRACT FISHING</span> <em>Agency-directed commercial fishing for Invasive Carp</em></p>
                                             <div class="list-group mt-md-0">
-                                                <p class="text-body-secondary"><em>Under Development</em></p>
-                                                {% comment %} 
-                                                <a href="{% url 'kiccd_app:cf_report_filtered' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Filterable Contract Fishing Data</a>
-                                                <a href="{% url 'kiccd_app:recent_cf_events' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View Last 200 Contract Fishing Efforts</a>
-                                                <a href="{% url 'kiccd_app:cf_catch_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View ALL Contract Fishing Data <em>...Slow loading table!</em></a>
-                                                <a href="{% url 'kiccd_app:cf_sites' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>View Contract Fishing Sites</a>
-                                                {% endcomment %}
+                                                <a href="{% url 'kiccd_app:cf_filtered' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Contract Fishing Results <em>(filterable)</em></a>
+                                                <a href="{% url 'kiccd_app:cf_charted_results' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Monthly Contract Fishing Charts</a>
+                                                <a href="{% url 'kiccd_app:cf_daily_catch_rate' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Daily Catch Rate Charts</a>
+                                                <a href="{% url 'kiccd_app:ss_length_dist' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Length Frequency Distributions (Subsamples)</a>
                                             </div>
                                         </div>
                                         <!-- New Contract Fishing Data Section (Mobile) -->
                                         <div class="card-body shadow-sm rounded d-md-none d-block">
                                             <p class="text-body-secondary"><span class="px-1 rounded me-1 fw-semibold d-inline-block bg-info-subtle text-secondary float-start">CONTRACT FISHING (CF)</span> <em>Directed commercial fishing</em></p>
                                             <div class="list-group mt-md-0">
-                                                <p class="text-body-secondary"><em>Under Development</em></p>
-                                                {% comment %} 
-                                                <a href="{% url 'kiccd_app:cf_report_filtered' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Filterable CF Data</a>
-                                                <a href="{% url 'kiccd_app:recent_cf_events' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Recent CF Efforts (200)</a>
-                                                <a href="{% url 'kiccd_app:cf_catch_list' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>ALL CF Data <em>(Big table!)</em></a>
-                                                <a href="{% url 'kiccd_app:cf_sites' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>CF Site List</a>
-                                                {% endcomment %}
+                                                <a href="{% url 'kiccd_app:cf_filtered' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>CF Results <em>(filterable)</em></a>
+                                                <a href="{% url 'kiccd_app:cf_charted_results' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>CF Charts (monthly totals)</a>
+                                                <a href="{% url 'kiccd_app:cf_daily_catch_rate' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>CF Charts (Daily Catch)</a>
+                                                <a href="{% url 'kiccd_app:ss_length_dist' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>LF Chart (subsamples)</a>
                                             </div>
                                         </div>
                                     </div>
@@ -356,6 +339,15 @@
                                                 <a href="{% url 'kiccd_app:site_check' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>LAT/LON Lookup</a>
                                             </div>
                                         </div>
+                                        <!-- Add Sites (Desktop) -->
+                                        <div class="card-body shadow-sm rounded d-none d-md-block">
+                                            <p class="text-body-secondary"><span class="px-1 rounded me-1 fw-semibold d-inline-block bg-info-subtle text-secondary float-start">ADD NEW</span> <em>Select the type of site to add...</em></p> 
+                                            <div class="list-group mt-md-0">
+                                                <a href="{% url 'kiccd_app:sample_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>New Agency Sampling Site</a>
+                                                <a href="{% url 'kiccd_app:cf_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>New Contract Fishing Site</a>
+                                                <a href="{% url 'kiccd_app:hp_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>New IC Harvest Program Site</a>
+                                            </div>
+                                        </div>
                                         <!-- Site Tables (Desktop) -->
                                         <div class="card-body shadow-sm rounded d-none d-md-block">
                                             <p class="text-body-secondary"><span class="px-1 rounded me-1 fw-semibold d-inline-block bg-info-subtle text-secondary float-start">TABLES</span> <em>Select the table you want to view...</em></p> 
@@ -371,6 +363,15 @@
                                             <div class="list-group mt-md-0">
                                                 <a href="{% url 'kiccd_app:site_map' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>Site Map</a>
                                                 <a href="{% url 'kiccd_app:site_check' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-eye-line align-middle me-1 fs-14"></i>LAT/LON Lookup</a>
+                                            </div>
+                                        </div>
+                                        <!-- Add Sites (Mobile) -->
+                                        <div class="card-body shadow-sm rounded d-md-none d-block">
+                                            <p class="text-body-secondary"><span class="px-1 rounded me-1 fw-semibold d-inline-block bg-info-subtle text-secondary float-start">ADD NEW</span> <em>Select the type of site to add...</em></p> 
+                                            <div class="list-group mt-md-0">
+                                                <a href="{% url 'kiccd_app:sample_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Agency Sample Site</a>
+                                                <a href="{% url 'kiccd_app:cf_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>Contract Fishing Site</a>
+                                                <a href="{% url 'kiccd_app:hp_site_create' %}" class="list-group-item list-group-item-action list-group-item-dark"><i class="ri ri-add-circle-line align-middle me-1 fs-14"></i>ICHP Site</a>
                                             </div>
                                         </div>
                                         <!-- Site Table Selection (Mobile) -->

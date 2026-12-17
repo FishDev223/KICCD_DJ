@@ -69,6 +69,7 @@ $(document).ready(function () {
     "use strict";
 
     const chartData = JSON.parse(document.getElementById('cfDailyRateChartData').textContent || '{}');
+    const chartTitle = '{{ selected_year|escapejs }} Contract Fishing | Mean Harvest Rates (Carp/Day)';
     const categories = chartData.categories || [];
     const series = chartData.series || [];
     const csvButton = document.getElementById('cf-daily-rate-csv-download');
@@ -145,7 +146,7 @@ $(document).ready(function () {
             toolbar: { show: true }
         },
         title: {
-            text: 'Contract Fishing Results | Mean Harvest Rates (Carp/Day)',
+            text: chartTitle,
             align: 'center',
             style: { color: 'var(--ct-apex-axis-color)', fontSize: '16px', fontWeight: 500 }
         },
@@ -211,7 +212,7 @@ $(document).ready(function () {
         });
 
         Plotly.newPlot('cf-daily-rate-chart-plotly', plotlyTraces, {
-            title: { text: 'Contract Fishing Results | Mean Harvest Rates (Carp/Day)', x: 0.5, font: { color: axisColor } },
+            title: { text: chartTitle, x: 0.5, font: { color: axisColor } },
             barmode: 'group',
             bargap: 0.2,
             bargroupgap: 0.1,

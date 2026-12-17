@@ -420,6 +420,22 @@ class IcEventCatchDetailsTests(SimpleTestCase):
 				self.assertNotIn('card-footer', html)
 
 
+class CfDailyCatchRateTitleTests(SimpleTestCase):
+	def test_both_chart_titles_use_selected_year(self):
+		for year in (2024, 2026):
+			with self.subTest(year=year):
+				html = render_to_string('kiccd_app/pages/cf-daily-catch-rate.html', {
+					'selected_year': year,
+					'year_options': [2026, 2024],
+					'chart_data': {'categories': [], 'series': []},
+				})
+				self.assertIn(
+					f"const chartTitle = 'Contract Fishing Results | {year} Mean Harvest Rates (Carp/Day)'",
+					html,
+				)
+				self.assertEqual(html.count('text: chartTitle'), 2)
+
+
 class CatchListPermissionTests(SimpleTestCase):
 	def test_view_permission_controls_access(self):
 		cases = (
