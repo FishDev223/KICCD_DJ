@@ -60,7 +60,7 @@
                      aria-expanded="false" aria-controls="eventResults{{ event.event_id }}">
                     <div class="row g-1 align-items-center">
                         <div class="col-6 col-md-1"><small class="text-muted d-block">Date</small><strong>{{ event.event_date|date:"Y-m-d" }}</strong></div>
-                        <div class="col-6 col-md-2"><small class="text-muted d-block">Project</small>{{ event.project.name }}</div>
+                        <div class="col-6 col-md-1"><small class="text-muted d-block">Project</small>{{ event.project.name }}</div>
                         <div class="col-6 col-md-1"><small class="text-muted d-block">Crew Lead</small>{% if event.crew_last_name %}{{ event.crew_last_name }}{% else %}&mdash;{% endif %}</div>
                         <div class="col-6 col-md-1"><small class="text-muted d-block">Basin</small>{{ event.site.basin.name }}</div>
                         <div class="col-6 col-md-1"><small class="text-muted d-block">Pool</small>{{ event.site.pool.name }}</div>
@@ -68,7 +68,13 @@
                         <div class="col-6 col-md-1"><small class="text-muted d-block">Gear</small>{{ event.gear.name }}</div>
                         <div class="col-3 col-md-1"><small class="text-muted d-block">Run/Net</small>{{ event.effort_num }}</div>
                         <div class="col-3 col-md-1"><small class="text-muted d-block">Effort (min)</small>{% if event.effort_min is not None %}{{ event.effort_min }}{% else %}&mdash;{% endif %}</div>
-                        <div class="col-12 col-md-1 text-md-end">
+                        <div class="col-12 col-md-2 d-flex justify-content-md-end gap-1">
+                            {% if user.is_active and user.is_staff and perms.kiccd_app.change_icevent %}
+                            <a href="{% url 'admin:kiccd_app_icevent_change' event.event_id %}"
+                               class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener noreferrer"
+                               title="Edit event (opens a new tab)" aria-label="Edit event {{ event.event_id }} (opens a new tab)"
+                               onclick="event.stopPropagation()"><i class="ti ti-pencil" aria-hidden="true"></i></a>
+                            {% endif %}
                             <button type="button" class="btn btn-sm btn-outline-secondary event-map-btn"
                                     data-lat="{{ event.latitude|stringformat:'s' }}" data-lng="{{ event.longitude|stringformat:'s' }}"
                                     data-title="{{ event.event_date|date:'Y-m-d' }} &ndash; {{ event.site.name }} (#{{ event.effort_num }})"

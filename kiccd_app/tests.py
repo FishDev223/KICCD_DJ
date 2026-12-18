@@ -419,6 +419,27 @@ class IcEventCatchDetailsTests(SimpleTestCase):
 				self.assertNotIn('VIEW CATCH', html)
 				self.assertNotIn('card-footer', html)
 
+	def test_event_edit_link_requires_admin_change_access(self):
+		event = SimpleNamespace(event_id=17, species_summary=[], event_date=date(2025, 1, 1),
+								site=SimpleNamespace(name='Site'), effort_num=2)
+		url = reverse('admin:kiccd_app_icevent_change', args=[17])
+		for is_active, is_staff, permission, can_edit in (
+			(True, True, True, True), (True, True, False, False),
+			(True, False, True, False), (False, True, True, False),
+		):
+			with self.subTest(is_active=is_active, is_staff=is_staff, permission=permission):
+				request = RequestFactory().get(reverse('kiccd_app:ic_event_cards'))
+				request.user = get_user_model()(username='test', is_active=is_active, is_staff=is_staff)
+				request.user.has_perm = lambda perm: permission and perm == 'kiccd_app.change_icevent'
+				html = render_to_string('kiccd_app/pages/ic-event-cards.html', {'events': [event]}, request=request)
+				if can_edit:
+					self.assertIn(url, html)
+					self.assertIn('target="_blank" rel="noopener noreferrer"', html)
+					self.assertIn('onclick="event.stopPropagation()"', html)
+					self.assertLess(html.index(url), html.index('event-map-btn'))
+				else:
+					self.assertNotIn(url, html)
+
 
 class CfDailyCatchRateTitleTests(SimpleTestCase):
 	def test_both_chart_titles_use_selected_year(self):

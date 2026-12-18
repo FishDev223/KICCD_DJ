@@ -25,6 +25,7 @@ repository. A separate local copy of the database is used for development.
   interpreted as a spreadsheet formula is prefixed with an apostrophe.
   Expand an effort and select View Catch to inspect its individual records;
   staff with catch-change permission can open records in the admin editor.
+  Staff with event-change permission can open the effort itself in admin.
 - **Contract fishing (CF):** enter individual or batch fishing efforts, catch,
   fishing sites, and fish subsamples; review filtered reports, monthly charts,
   and daily catch rates.
